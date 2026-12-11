@@ -4,6 +4,9 @@ import path from "path"
 import { leaksCredentials } from "./fixture/credentials"
 
 process.env.OPENCODE_DB = ":memory:"
+// privatecode blocks non-local providers by default; upstream tests expect catalog providers.
+// test/config/local-providers.test.ts covers the block itself.
+process.env.PRIVATECODE_ALLOW_EXTERNAL_PROVIDERS ??= "1"
 // Git Bash exports SHELL=/usr/bin/bash. Windows tests expect the platform default shell, PowerShell.
 if (process.platform === "win32") delete process.env.SHELL
 

@@ -8,7 +8,9 @@ import { Credential } from "../../credential.js"
 import { ManagedPolicy } from "../../managed-policy.js"
 import { State } from "../../state.js"
 import { WebSearch } from "../../websearch.js"
+import { Global } from "@opencode/util/global"
 import { ConfigIntegration } from "../integration.js"
+import { LocalProviders } from "../local-providers.js"
 import { ConfigEntryObserver } from "./entry-observer.js"
 
 export const Plugin = define({
@@ -18,6 +20,7 @@ export const Plugin = define({
     const credentials = yield* Credential.Service
     const websearch = yield* WebSearch.Service
     const bus = yield* Bus.Service
+    const localRoots = LocalProviders.nonLocalRoots(Global.Path)
     const reload = State.batch(
       Effect.all([ctx.provider.reload(), ctx.mcp.reload(), ctx.skill.reload(), websearch.reload()], {
         discard: true,
@@ -57,8 +60,11 @@ export const Plugin = define({
       // A provider a well-known origin defines belongs to that origin; others to their own integration.
       const suppliers = ConfigIntegration.suppliers(loaded.entries)
       const denied: string[] = []
+      // privatecode: anything not declared in the user's own opencode.json is external and blocked.
+      const local = LocalProviders.enforced() ? LocalProviders.allowed(loaded.entries, localRoots) : undefined
       for (const record of providers.list()) {
         const provider =
+          (local !== undefined && !local.has(record.provider.id)) ||
           ManagedPolicy.decision(statements, "provider.use", record.provider.id) === "deny" ||
           integrationDenied(
             statements,

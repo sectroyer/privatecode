@@ -1,3 +1,22 @@
+> **privatecode** is a fork of [opencode](https://github.com/anomalyco/opencode) that blocks every external provider by default.
+> Only providers you declare under `provider` in your own `opencode.json` / `opencode.jsonc` (in `~/.config/opencode`, the project tree or its `.opencode/` directories) are available.
+> Built-in catalog providers and providers from system, managed, Console and integration config are removed.
+> Set `PRIVATECODE_ALLOW_EXTERNAL_PROVIDERS=1` to restore upstream behaviour.
+>
+> ```jsonc
+> // ~/.config/opencode/opencode.json or ./opencode.json
+> {
+>   "provider": {
+>     "local": {
+>       "npm": "@ai-sdk/openai-compatible",
+>       "name": "Local LLM",
+>       "options": { "baseURL": "http://localhost:11434/v1" },
+>       "models": { "qwen3-coder": {} }
+>     }
+>   }
+> }
+> ```
+
 <p align="center">
   <a href="https://opencode.ai">
     <picture>
