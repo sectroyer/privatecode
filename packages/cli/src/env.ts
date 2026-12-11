@@ -21,4 +21,10 @@ export function session() {
   )
 }
 
+// privatecode: commands run on a private server unless external providers are explicitly allowed.
+export function privateServer(env: NodeJS.ProcessEnv = process.env) {
+  const value = env.PRIVATECODE_ALLOW_EXTERNAL_PROVIDERS?.toLowerCase()
+  return !(value === "1" || value === "true")
+}
+
 export * as Env from "./env"

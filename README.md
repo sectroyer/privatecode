@@ -1,6 +1,7 @@
 > **privatecode** is a fork of [opencode](https://github.com/anomalyco/opencode) that blocks every external provider by default.
 > Only providers you declare under `provider` in your own `opencode.json` / `opencode.jsonc` (in `~/.config/opencode`, the project tree or its `.opencode/` directories) are available.
 > Built-in catalog providers and providers from system, managed, Console and integration config are removed.
+> Commands always run on a private server and never attach to the shared opencode background service, which may be an unpatched opencode.
 > Set `PRIVATECODE_ALLOW_EXTERNAL_PROVIDERS=1` to restore upstream behaviour.
 >
 > ```jsonc

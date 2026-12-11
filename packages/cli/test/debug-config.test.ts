@@ -71,7 +71,11 @@ describe("debug config command", () => {
         registration,
         JSON.stringify({ version: OPENCODE_VERSION, url: server.url.toString(), pid: process.pid, password: "secret" }),
       )
-      const result = await cli(["debug", "config"], project, { XDG_STATE_HOME: path.join(root, "state") })
+      // The fake managed service below is only used when privatecode allows the shared service.
+      const result = await cli(["debug", "config"], project, {
+        XDG_STATE_HOME: path.join(root, "state"),
+        PRIVATECODE_ALLOW_EXTERNAL_PROVIDERS: "1",
+      })
 
       expect({ exitCode: result.exitCode, stderr: result.stderr }).toEqual({ exitCode: 0, stderr: "" })
       expect(JSON.parse(result.stdout)).toEqual(redactConfig(entries))

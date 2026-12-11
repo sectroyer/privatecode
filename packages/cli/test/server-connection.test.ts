@@ -12,6 +12,13 @@ import { Spec } from "../src/framework/spec"
 import { ServerConnection } from "../src/services/server-connection"
 import { ServiceConfig } from "../src/services/service-config"
 import { isolatedEnv } from "./fixture/environment"
+import { Env } from "../src/env"
+
+test("privatecode uses a private server unless external providers are allowed", () => {
+  expect(Env.privateServer({})).toBe(true)
+  expect(Env.privateServer({ PRIVATECODE_ALLOW_EXTERNAL_PROVIDERS: "0" })).toBe(true)
+  expect(Env.privateServer({ PRIVATECODE_ALLOW_EXTERNAL_PROVIDERS: "1" })).toBe(false)
+})
 
 test("resolution groups Effect-native lifecycle operations only for the managed service", async () => {
   const root = await fs.mkdtemp(path.join(os.tmpdir(), "opencode-server-resolution-"))
@@ -30,6 +37,9 @@ test("resolution groups Effect-native lifecycle operations only for the managed 
   const layer = Global.layerWith({ config: path.join(root, "config"), state: path.join(root, "state") })
   const runPromise = <A, E>(effect: Effect.Effect<A, E, Global.Service | FileSystem.FileSystem | Scope.Scope>) =>
     Effect.runPromise(effect.pipe(Effect.provide(layer), Effect.provide(NodeFileSystem.layer), Effect.scoped))
+  // privatecode skips the managed service by default; this test covers upstream's opt-in path.
+  const allowExternal = process.env.PRIVATECODE_ALLOW_EXTERNAL_PROVIDERS
+  process.env.PRIVATECODE_ALLOW_EXTERNAL_PROVIDERS = "1"
 
   try {
     await fs.mkdir(path.dirname(registration), { recursive: true })
@@ -59,6 +69,8 @@ test("resolution groups Effect-native lifecycle operations only for the managed 
     expect(explicit.endpoint.url).toBe(server.url.toString())
     expect(explicit.service).toBeUndefined()
   } finally {
+    if (allowExternal === undefined) delete process.env.PRIVATECODE_ALLOW_EXTERNAL_PROVIDERS
+    else process.env.PRIVATECODE_ALLOW_EXTERNAL_PROVIDERS = allowExternal
     await server.stop(true)
     await fs.rm(root, { recursive: true, force: true })
   }

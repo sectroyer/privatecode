@@ -48,7 +48,9 @@ export const resolve = Effect.fn("cli.server-connection.resolve")(function* (arg
       )
     return { endpoint } satisfies Resolved
   }
-  if (standalone || (yield* ServiceConfig.read()).disabled === true) {
+  // privatecode: never attach to the shared background service. It may be run by an unpatched opencode that does not
+  // block external providers.
+  if (standalone || Env.privateServer() || (yield* ServiceConfig.read()).disabled === true) {
     return { endpoint: yield* start(), standalone: true } satisfies Resolved
   }
 
